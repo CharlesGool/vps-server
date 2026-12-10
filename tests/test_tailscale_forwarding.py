@@ -52,13 +52,24 @@ class ForwardingTest(unittest.TestCase):
         self.assertEqual((proc / "net/ipv6/conf/lo/accept_ra").read_text().strip(), "1")
         lines = [line for line in self.conf.read_text().splitlines() if not line.startswith("#")]
         self.assertEqual(lines, ["net.ipv4.ip_forward = 1", "net.ipv6.conf.default.accept_ra = 2",
-                                 "net.ipv6.conf.eth0.accept_ra = 2", "net.ipv6.conf.eth0/100.accept_ra = 2",
-                                 "net.ipv6.conf.all.forwarding = 1"])
+                                 "net.ipv6.conf.ens4.accept_ra = 2", "net.ipv6.conf.eth0.accept_ra = 2",
+                                 "net.ipv6.conf.eth0/100.accept_ra = 2", "net.ipv6.conf.all.forwarding = 1"])
         self.assertEqual(self.conf.stat().st_mode & 0o777, 0o644)
         # Off: no longer kept at boot, but forwarding itself stays on (other software may use it).
         control.set_forwarding(False, proc, self.conf)
         self.assertFalse(self.conf.exists())
         self.assertTrue(control.forwarding_active(proc))
+
+    def test_a_second_run_keeps_accept_ra_in_the_boot_file(self):
+        # The console writes the file again at every start; accept_ra is 2 by then.
+        proc = fake_proc(self.tmp / "proc", interfaces={"eth0": "1", "eth1": "0"})
+        control.set_forwarding(True, proc, self.conf)
+        first = self.conf.read_text()
+        control.set_forwarding(True, proc, self.conf)
+        self.assertEqual(self.conf.read_text(), first)
+        self.assertIn("net.ipv6.conf.eth0.accept_ra = 2", first)
+        self.assertIn("net.ipv6.conf.default.accept_ra = 2", first)
+        self.assertNotIn("eth1", first)
 
     def test_virtual_links_are_skipped_and_vanished_ones_tolerated(self):
         proc = fake_proc(self.tmp / "proc", interfaces={"eth0": "1", "veth12ab": "1", "docker0": "1", "gone0": "1"})

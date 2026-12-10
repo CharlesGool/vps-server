@@ -205,7 +205,9 @@ def forwarding_lines(proc=PROC_SYS):
     interface whose accept_ra is 1, so a host that gets its IPv6 default route
     by SLAAC would lose it. accept_ra 2 accepts them while forwarding; 0 (an
     interface configured statically, or by systemd-networkd in user space) is
-    left alone. ``default`` covers interfaces that appear later.
+    left alone. An interface already at 2 (from an earlier run) stays in the
+    file, or it would fall back to 1 at the next boot. ``default`` covers
+    interfaces that appear later.
     """
     lines = []
     conf = proc / "net/ipv6/conf"
@@ -215,7 +217,7 @@ def forwarding_lines(proc=PROC_SYS):
         names = sorted(item.name for item in conf.iterdir()
                        if item.name not in ("all", "lo") and not item.name.startswith(VIRTUAL_LINKS))
         for name in names:
-            if _read_sys(proc, f"net/ipv6/conf/{name}/accept_ra") == "1":
+            if _read_sys(proc, f"net/ipv6/conf/{name}/accept_ra") in ("1", "2"):
                 # sysctl writes a dot in an interface name (eth0.100) as a slash.
                 lines.append((f"net/ipv6/conf/{name}/accept_ra", f"net.ipv6.conf.{name.replace('.', '/')}.accept_ra", "2"))
         lines.append(("net/ipv6/conf/all/forwarding", "net.ipv6.conf.all.forwarding", "1"))
