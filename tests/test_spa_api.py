@@ -35,7 +35,7 @@ def load_app():
 class Exchange:
     """One request through ConsoleHandler without a socket."""
 
-    def __init__(self, app, method, path, *, body=None, peer="127.0.0.1", cookie=None):
+    def __init__(self, app, method, path, *, body=None, peer="127.0.0.1", cookie=None, bearer=None):
         handler = object.__new__(app.ConsoleHandler)
         payload = b"" if body is None else json.dumps(body).encode()
         headers = Message()
@@ -45,6 +45,8 @@ class Exchange:
             headers["Content-Length"] = str(len(payload))
         if cookie:
             headers["Cookie"] = f"session={cookie}"
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
         handler.headers, handler.path, handler.command = headers, path, method
         handler.request_version, handler.requestline = "HTTP/1.1", f"{method} {path} HTTP/1.1"
         handler.client_address, handler.connection = (peer, 50000), None
@@ -271,6 +273,65 @@ class SpaApiTest(unittest.TestCase):
         self.assertEqual(Exchange(self.app, "GET", "/api/closed?module=nope", cookie=token).status, 404)
         info = Exchange(self.app, "GET", "/api/closed?module=speedtest", cookie=token).json
         self.assertEqual((info["destination"], info["closed"]), ("/speedtest", False))
+
+    def test_latency_targets_matrix_and_token_api(self):
+        token = Exchange(self.app, "POST", "/api/login", body={"password": PASSWORD}).cookie()
+        added = Exchange(self.app, "POST", "/api/latency/add", cookie=token,
+                         body={"name": "Edge", "address": "203.0.113.5:443"})
+        self.assertEqual(added.json["target"]["address"], "203.0.113.5:443")
+        bad = Exchange(self.app, "POST", "/api/latency/add", cookie=token, body={"name": "", "address": "nope"})
+        self.assertEqual((bad.status, bad.json["field"], bad.json["reason"]), (400, "name", "required"))
+        bad = Exchange(self.app, "POST", "/api/latency/add", cookie=token, body={"name": "x", "address": "nope"})
+        self.assertEqual((bad.json["field"], bad.json["reason"]), ("address", "format"))
+        bad = Exchange(self.app, "POST", "/api/latency/add", cookie=token, body={"name": "x", "address": "203.0.113.5:443"})
+        self.assertEqual((bad.json["field"], bad.json["reason"]), ("address", "exists"))
+        target = added.json["target"]["id"]
+        listing = Exchange(self.app, "GET", "/api/latency?window=week&tz=480", cookie=token).json
+        self.assertEqual([(row["name"], row["stats"]) for row in listing["targets"]], [("Edge", None)])
+        self.assertEqual(Exchange(self.app, "GET", "/api/latency?window=year", cookie=token).status, 400)
+        detail = Exchange(self.app, "GET", f"/api/latency/detail?id={target}&tz=-300", cookie=token).json
+        self.assertEqual((len(detail["slots"]), len(detail["hours"])), (144, 24))
+        self.assertEqual(Exchange(self.app, "GET", "/api/latency/detail?id=x", cookie=token).status, 404)
+        edited = Exchange(self.app, "POST", "/api/latency/edit", cookie=token,
+                          body={"id": target, "name": "Edge 2", "address": "[2001:db8::5]:443"}).json
+        self.assertEqual(edited["target"]["address"], "[2001:db8::5]:443")
+        matrix = Exchange(self.app, "GET", "/api/latency/matrix", cookie=token).json
+        self.assertEqual([row["id"] for row in matrix["rows"]], ["local"])
+        self.assertEqual(Exchange(self.app, "GET", "/api/latency/fleet", cookie=token).json, {"hosts": []})
+        pushed = Exchange(self.app, "POST", "/api/latency/push", cookie=token, body={"ids": []}).json
+        self.assertEqual(pushed["results"], {"local": {"ok": True}})
+        # The token API: read the results, have a central page set its targets.
+        reader, _ = self.app.API_TOKENS.create("reader", "read")
+        writer, _ = self.app.API_TOKENS.create("writer", "write")
+        body = {"targets": [{"name": "Peer", "host": "198.51.100.7", "port": 4000}]}
+        self.assertEqual(Exchange(self.app, "POST", "/api/v1/latency/targets", body=body, bearer=reader).status, 403)
+        self.assertEqual(Exchange(self.app, "POST", "/api/v1/latency/targets", body=body, bearer=writer).json,
+                         {"targets": 1})
+        rows = Exchange(self.app, "GET", "/api/v1/latency?window=hour", bearer=reader).json["targets"]
+        self.assertEqual({(row["name"], row["source"], row["sent"]) for row in rows},
+                         {("Edge 2", "local", 0), ("Peer", "fleet", 0)})
+        bad = Exchange(self.app, "POST", "/api/v1/latency/targets", body={"targets": [{"host": "x y"}]}, bearer=writer)
+        self.assertEqual(bad.status, 400)
+        self.assertEqual(Exchange(self.app, "POST", "/api/latency/delete", cookie=token, body={"id": target}).status, 204)
+        self.assertEqual(Exchange(self.app, "POST", "/api/latency/delete", cookie=token, body={"id": target}).status, 404)
+        # Clash nodes: import, list, details, test address, clear.
+        text = "proxies:\n- {name: SG, type: ss, server: 203.0.113.8, port: 8388, cipher: aes-128-gcm, password: x}\n"
+        imported = Exchange(self.app, "POST", "/api/latency/clash/import", cookie=token, body={"text": text}).json
+        self.assertEqual(imported, {"added": 1, "updated": 0, "unsupported": 0})
+        bad = Exchange(self.app, "POST", "/api/latency/clash/import", cookie=token, body={"text": "a: 1"})
+        self.assertEqual((bad.status, bad.json["error"], bad.json["field"]), (400, "no_proxies", "text"))
+        clash = Exchange(self.app, "GET", "/api/latency/clash?window=day", cookie=token).json
+        node = clash["nodes"][0]
+        self.assertEqual((node["name"], node["address"], node["supported"], node["entry"]), ("SG", "203.0.113.8:8388", True, None))
+        self.assertNotIn("outbound", node)
+        detail = Exchange(self.app, "GET", f"/api/latency/detail?id={node['id']}&kind=route", cookie=token).json
+        self.assertEqual(len(detail["slots"]), 144)
+        bad = Exchange(self.app, "POST", "/api/latency/clash/settings", cookie=token, body={"url": "ftp://x"})
+        self.assertEqual((bad.status, bad.json["field"]), (400, "url"))
+        self.assertEqual(Exchange(self.app, "POST", "/api/latency/clash/settings", cookie=token,
+                                  body={"url": "https://www.gstatic.com/generate_204"}).status, 204)
+        self.assertEqual(Exchange(self.app, "POST", "/api/latency/clash/delete", cookie=token, body={"all": True}).status, 204)
+        self.assertEqual(Exchange(self.app, "GET", "/api/latency/clash", cookie=token).json["nodes"], [])
 
     def test_tailscale_domains_ipcert_without_modules(self):
         token = Exchange(self.app, "POST", "/api/login", body={"password": PASSWORD}).cookie()

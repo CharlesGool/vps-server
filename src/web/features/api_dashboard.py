@@ -28,6 +28,7 @@ DASHBOARD_ITEMS = (
     ("terminal", "/terminal", True), ("monitor", "/monitor", True), ("system", "/system", True),
     ("updates", "/updates", True), ("processes", "/processes", True), ("services", "/services", True),
     ("ports", "/ports", True), ("filemanager", "/filemanager", True), ("fleet", "/fleet", True),
+    ("latency", "/latency", True),
     ("changelog", "/changelog", False), ("backup", "/backup", True),
     ("tasks", "/tasks", True), ("logs", "/settings/logs", False),
 )

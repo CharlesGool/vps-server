@@ -11,7 +11,7 @@ import re
 SPA_PAGES = {"/", "/login", "/changelog", "/settings", "/settings/security", "/settings/modules", "/settings/logs",
              "/speedtest", "/iperf", "/portfwd", "/visitors", "/terminal", "/files", "/backup", "/backup/restore", "/tasks", "/closed", "/tailscale", "/domains", "/domains/log", "/ipcert", "/frps", "/frpc", "/frpc/edit", "/proxy",
              "/monitor", "/system", "/updates", "/processes", "/services", "/ports",
-             "/filemanager", "/fleet"}
+             "/filemanager", "/fleet", "/latency"}
 # Component and scene samples; only development and test builds have these
 # routes, a production build sends them back to the home page.
 SPA_PREFIXES = ("/showcase", "/scenes")
@@ -28,7 +28,7 @@ API_BODY_LIMIT = 16 * 1024
 # API names of the switchable system features: (prefix, feature). The first match wins.
 FEATURE_APIS = (("monitor/alerts", "monitor"), ("monitor", "monitor"), ("system/updates", "updates"),
                 ("system/processes", "processes"), ("system/services", "services"), ("system/ports", "ports"),
-                ("system", "system"), ("fm/", "filemanager"), ("fleet", "fleet"), ("security/tokens", "fleet"), ("backup", "backup"),
+                ("system", "system"), ("fm/", "filemanager"), ("fleet", "fleet"), ("security/tokens", "fleet"), ("latency", "latency"), ("backup", "backup"),
                 ("tasks", "tasks"))
 # Features whose whole API, reads included, needs a password session with a recent admin
 # re-verification, like the terminal: they act on the host as root. Resource monitoring is not one.

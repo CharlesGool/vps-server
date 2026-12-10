@@ -1202,6 +1202,7 @@
   "feature_ports": "监听端口",
   "feature_filemanager": "文件管理",
   "feature_fleet": "集中管理",
+  "feature_latency": "线路质量",
   "feature_backup": "备份",
   "feature_tasks": "定时任务",
   "monitor_alert_gpu_temp_title": "GPU 温度告警",

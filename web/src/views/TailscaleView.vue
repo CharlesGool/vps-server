@@ -55,6 +55,7 @@ interface Tailscale {
   settings?: { bools: Record<SettingName, boolean | null>; routes: string; exit: string; relay: boolean; memory: boolean | null }
   subnets?: string[]
   exitNodes?: { value: string; label: string }[]
+  forwardingOff?: boolean
   devices?: Device[]
 }
 interface Netcheck {
@@ -318,6 +319,7 @@ const deviceColumns = computed(() => [
       <!-- 设置: 一个表单, 一起保存 -->
       <CardForm v-if="data.settings" @submit.prevent="saveSettings">
         <PageSection :cols="4" :title="t('console.tailscale_tab_settings')">
+          <AlertBanner v-if="data.forwardingOff" tone="warning">{{ t('vps.tailscale.forwardingOff') }}</AlertBanner>
           <CheckboxField
             v-for="name in SETTINGS"
             :key="name"

@@ -33,6 +33,8 @@ metadata:
 | `POST /api/v1/services/restart` | write | 重启正在运行的本项目服务(`systemctl try-restart`, 已停止的保持停止), 请求体 `{"unit": "<名称>.service"}`; 只接受 `/etc/systemd/system` 中已安装的 `vps-server*.service` 和 `frpc@*.service`, 其他返回 403 `unit_not_allowed`; 重启控制台自己时立即返回 |
 | `POST /api/v1/upgrade` | write | 在后台升级到最新正式版, 或 `{"version": "v7.2.0"}` 指定版本; `variant` 可选 `online` 或 `offline`, 默认用本机安装时的类型(没有记录时为 `offline`). 已有升级或安装在运行时返回 409 `busy` |
 | `POST /api/v1/backup` | write | 做一份手动配置备份, 返回 `{"name": "<文件名>"}` |
+| `GET /api/v1/latency` | read | 线路质量的测量目标和统计: `name`, `host`, `port`, `source`(`local` 或 `fleet`), `rtt` 和 `jitter`(毫秒, 全部丢失时 `rtt` 为 `null`), `loss`(%), `sent`(发送次数); 查询参数 `window`(`hour`, `day`, `week`, `peak`, 默认 `day`)和 `tz`(东为正的时区分钟数, 用于晚高峰). 线路质量关闭时返回 403 `feature_closed` |
+| `POST /api/v1/latency/targets` | write | 替换集中管理下发的测量目标, 请求体 `{"targets": [{"name": "...", "host": "...", "port": 443}]}`(最多 64 个); 本机自己添加的目标不变, 返回 `{"targets": <数量>}` |
 
 升级和面板里的升级命令一样: 先验证发布签名, 再运行包里的安装器, 控制台会重启一次. 升级从 GitHub 下载; 连不上 GitHub 的主机仍要按 README 的 [升级](../README.md#升级) 手动传文件.
 

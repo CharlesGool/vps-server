@@ -21,6 +21,7 @@ export const FEATURE_LIST: Feature[] = [
   { path: '/ports', name: 'ports', view: 'ports', titleKey: 'vps.ports.title', descriptionKey: 'vps.ports.description', icon: 'ports' },
   { path: '/filemanager', name: 'filemanager', view: 'filemanager', titleKey: 'vps.fm.title', descriptionKey: 'vps.fm.description', icon: 'filemanager' },
   { path: '/fleet', name: 'fleet', view: 'fleet', titleKey: 'vps.fleet.title', descriptionKey: 'vps.fleet.description', icon: 'fleet' },
+  { path: '/latency', name: 'latency', view: 'latency', titleKey: 'vps.latency.title', descriptionKey: 'vps.latency.description', icon: 'latency' },
   { path: '/speedtest', name: 'speedtest', view: 'speedtest', titleKey: 'console.speedtest', descriptionKey: 'vps.speedtest.description', icon: 'speedtest' },
   { path: '/iperf', name: 'iperf', view: 'iperf', titleKey: 'console.iperf_heading', descriptionKey: 'vps.iperf.description', icon: 'iperf' },
   { path: '/portfwd', name: 'portfwd', view: 'portfwd', titleKey: 'console.portfwd_heading', descriptionKey: 'vps.portfwd.description', icon: 'portfwd' },

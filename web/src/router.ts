@@ -14,6 +14,7 @@ const VIEWS: Record<View, RouteComponent | (() => Promise<RouteComponent>)> = {
   ports: () => import('./views/PortsView.vue'),
   filemanager: () => import('./views/FileManagerView.vue'),
   fleet: () => import('./views/FleetView.vue'),
+  latency: () => import('./views/LatencyView.vue'),
   settings: () => import('./views/SettingsView.vue'),
   security: () => import('./views/SecurityView.vue'),
   modules: () => import('./views/ModulesView.vue'),

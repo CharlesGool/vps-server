@@ -46,6 +46,8 @@ class TokenApiMixin:
         ("GET", "monitor"): ("read", "v1_monitor"),
         ("GET", "services"): ("read", "v1_services"),
         ("GET", "upgrade"): ("read", "v1_upgrade_status"),
+        ("GET", "latency"): ("read", "v1_latency"),
+        ("POST", "latency/targets"): ("write", "v1_latency_targets"),
         ("POST", "services/restart"): ("write", "v1_service_restart"),
         ("POST", "upgrade"): ("write", "v1_upgrade"),
         ("POST", "backup"): ("write", "v1_backup"),

@@ -28,6 +28,7 @@ import {
   Plug,
   Server,
   ServerCog,
+  Signal,
 } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -117,6 +118,7 @@ const TITLES: Record<string, string> = {
   ports: 'vps.ports.title',
   filemanager: 'vps.fm.title',
   fleet: 'vps.fleet.title',
+  latency: 'vps.latency.title',
 }
 const NAMES: Record<string, string> = { frps: 'FRPS', frpc: 'FRPC', tailscale: 'Tailscale' }
 const ICONS: Record<string, typeof Gauge> = {
@@ -145,6 +147,7 @@ const ICONS: Record<string, typeof Gauge> = {
   ports: Plug,
   filemanager: FolderOpen,
   fleet: ServerCog,
+  latency: Signal,
 }
 const title = (key: string) => NAMES[key] ?? t(TITLES[key] ?? key)
 

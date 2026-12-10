@@ -75,6 +75,8 @@ class TailscaleApiMixin:
                                    for name in SETTING_NAMES},
                          "routes": current_routes, "exit": current_exit,
                          "relay": bool(settings.get("relay-server-port")), "memory": memory},
+            # An exit node or subnet routes without IP forwarding pass no traffic.
+            "forwardingOff": control.forwarding_wanted(settings) and not control.forwarding_active(),
             "subnets": subnets, "exitNodes": exits,
             "devices": [{"id": peer["id"], "name": peer["name"], "online": peer["online"], "os": peer["os"],
                          "relay": peer["relay"], "rx": peer["rx"], "tx": peer["tx"], "lastSeen": peer["last_seen"],

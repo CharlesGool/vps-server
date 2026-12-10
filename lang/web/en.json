@@ -1202,6 +1202,7 @@
   "feature_ports": "Listening ports",
   "feature_filemanager": "File manager",
   "feature_fleet": "Central management",
+  "feature_latency": "Link quality",
   "feature_backup": "Backup",
   "feature_tasks": "Scheduled tasks",
   "monitor_alert_gpu_temp_title": "GPU temperature alert",

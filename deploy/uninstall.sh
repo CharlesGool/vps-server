@@ -138,7 +138,8 @@ esac
 if [ -f "/etc/systemd/system/$TAILSCALE_SERVICE" ]; then
   systemctl disable --now "$TAILSCALE_SERVICE" || die "$(msg tailscale_stop_failed)"
   rm -f "/etc/systemd/system/$TAILSCALE_SERVICE" \
-        /usr/local/bin/tailscale-vps-server /usr/local/bin/tailscaled-vps-server
+        /usr/local/bin/tailscale-vps-server /usr/local/bin/tailscaled-vps-server \
+        /etc/sysctl.d/90-vps-server-tailscale.conf
   systemctl daemon-reload
 fi
 if [ "${KEEP_DATA:-0}" != 1 ]; then

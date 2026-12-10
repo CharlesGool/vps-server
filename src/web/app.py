@@ -858,6 +858,18 @@ from fleet import Fleet  # noqa: E402
 
 API_TOKENS = ApiTokens(DATA_DIR / "api-tokens.json")
 FLEET = Fleet(DATA_DIR / "fleet.json")
+
+from latency import Latency  # noqa: E402
+
+def latency_singbox():
+    """The sing-box binary for the Clash nodes' full-route test, or None."""
+    for path in (BASE_DIR / "sing-box", Path("/usr/local/bin/sing-box-vps-server")):
+        if path.is_file() and os.access(path, os.X_OK):
+            return path
+    return None
+
+
+LATENCY = Latency(DATA_DIR, active=lambda: module_feature_enabled(BASE_DIR, "latency"), singbox=latency_singbox)
 # Which source addresses may connect to the console at all. Off by default.
 CONSOLE_ACCESS = ConsoleAccess(DATA_DIR / "console-access.json")
 
@@ -991,7 +1003,7 @@ from features.iperf import IperfMixin
 from features.domains import DomainsMixin
 from features.files import FilesMixin
 from features.traffic import TrafficMixin
-from features.tailscale import TailscaleMixin
+from features.tailscale import TailscaleMixin, reconcile_forwarding as reconcile_tailscale_forwarding
 from features.proxy import ProxyMixin
 from features.backup import BackupMixin
 from features.public import PublicMixin
@@ -1019,6 +1031,7 @@ from features.api_filemanager import FileManagerApiMixin
 from features.api_filemanager import cleanup_staging
 from features.api_v1 import TokenApiMixin
 from features.api_fleet import FleetApiMixin
+from features.api_latency import LatencyApiMixin
 from features.api_upgrade import UpgradeApiMixin
 
 # Sent on every console response unless the route set its own. Scripts only
@@ -1043,7 +1056,7 @@ SECURITY_HEADERS = (
 # The system features (each with a home switch) and their pages.
 SYSTEM_FEATURES = {"monitor": "/monitor", "system": "/system", "updates": "/updates", "processes": "/processes",
                    "services": "/services", "ports": "/ports", "filemanager": "/filemanager", "fleet": "/fleet",
-                   "backup": "/backup", "tasks": "/tasks"}
+                   "latency": "/latency", "backup": "/backup", "tasks": "/tasks"}
 PAGE_MODULES = {**{page: feature for feature, page in SYSTEM_FEATURES.items()}, "/backup/restore": "backup",
                 "/speedtest": "speedtest", "/iperf": "iperf3", "/proxy": "proxy_nodes",
                 "/portfwd": "portfwd", "/visitors": "visitors", "/terminal": "terminal",
@@ -1077,7 +1090,7 @@ class ConsoleHandler(AuthMixin, SettingsMixin, ModulesMixin, SpeedtestMixin, Ipe
                      DomainsApiMixin,
                      FrpApiMixin,
                      ProxyApiMixin,
-                     MonitorApiMixin, SystemApiMixin, FileManagerApiMixin, TokenApiMixin, FleetApiMixin,
+                     MonitorApiMixin, SystemApiMixin, FileManagerApiMixin, TokenApiMixin, FleetApiMixin, LatencyApiMixin,
                      UpgradeApiMixin,
                      BaseHTTPRequestHandler):
     """The authenticated console, on its own hard-to-guess port.
@@ -1649,6 +1662,9 @@ def main():
         SCHEDULER.start()
         threading.Thread(target=watch_total_traffic, args=(stop_event,), daemon=True).start()
         MONITOR.start()
+        LATENCY.start()
+        # Hosts that advertised an exit node before the console turned IP forwarding on for it.
+        threading.Thread(target=reconcile_tailscale_forwarding, args=(sys.modules[__name__],), daemon=True).start()
 
         console.serve_forever()
     except KeyboardInterrupt:
@@ -1667,6 +1683,7 @@ def main():
         stop_event.set()
         SCHEDULER.stop()
         MONITOR.stop()
+        LATENCY.stop()
         terminal_session.hangup_all()
         close_iperf_window()
         if portfwd_enabled():

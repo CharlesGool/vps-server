@@ -1202,6 +1202,7 @@
   "feature_ports": "Puertos en escucha",
   "feature_filemanager": "Archivos",
   "feature_fleet": "Gestión central",
+  "feature_latency": "Calidad de enlace",
   "feature_backup": "Copias de seguridad",
   "feature_tasks": "Tareas programadas",
   "monitor_alert_gpu_temp_title": "Alerta de temperatura de GPU",

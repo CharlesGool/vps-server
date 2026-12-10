@@ -34,6 +34,8 @@ Requests and responses are JSON. Success returns 200; failure returns 4xx/5xx an
 | `POST /api/v1/upgrade` | write | Upgrade in the background to the latest stable release, or to `{"version": "v7.2.0"}`; `variant` may be `online` or `offline`, defaulting to the type this host was installed with (`offline` when there is no record). Returns 409 `busy` when an upgrade or an installation is already running
  |
 | `POST /api/v1/backup` | write | Make a manual configuration backup, returns `{"name": "<file name>"}` |
+| `GET /api/v1/latency` | read | Link quality targets and results: `name`, `host`, `port`, `source` (`local` or `fleet`), `rtt` and `jitter` (ms; `rtt` is `null` when all were lost), `loss` (%), `sent` (attempts); query parameters `window` (`hour`, `day`, `week`, `peak`, default `day`) and `tz` (time zone in minutes east of UTC, for the evening peak). Returns 403 `feature_closed` while link quality is closed |
+| `POST /api/v1/latency/targets` | write | Replace the targets pushed by central management, body `{"targets": [{"name": "...", "host": "...", "port": 443}]}` (at most 64); targets added on this host stay, returns `{"targets": <count>}` |
 
 An upgrade works like the upgrade command in the panel: it verifies the release signature first, then runs the installer in the package, and the console restarts once. The upgrade downloads from GitHub; a host that cannot reach GitHub still needs to transfer files manually as described in the README's [Upgrade](README.md#upgrade).
 

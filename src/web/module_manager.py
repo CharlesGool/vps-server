@@ -49,7 +49,7 @@ except ImportError:
 MODULES = ("web", "iperf3", "proxy", "frps", "tailscale", "caddy")
 STANDALONE_MODULES = ("frpc",)
 FEATURES = ("speedtest", "portfwd", "visitors", "terminal", "files",
-            "monitor", "system", "updates", "processes", "services", "ports", "filemanager", "fleet",
+            "monitor", "system", "updates", "processes", "services", "ports", "filemanager", "fleet", "latency",
             "backup", "tasks")
 # Off until switched on, unlike the older features (on unless switched off).
 DEFAULT_OFF_FEATURES = ("files",)
@@ -1226,6 +1226,8 @@ def run_uninstall(prefix, module):
         # Keep device identity and tailnet settings for a later reinstall.
         Path("/usr/local/bin/tailscale-vps-server").unlink(missing_ok=True)
         Path("/usr/local/bin/tailscaled-vps-server").unlink(missing_ok=True)
+        # Forwarding stays on until the next boot; a reinstall's first start brings the file back.
+        Path("/etc/sysctl.d/90-vps-server-tailscale.conf").unlink(missing_ok=True)
     state = install_state_file()
     lines = state.read_text().splitlines()
     kept = present - targets
