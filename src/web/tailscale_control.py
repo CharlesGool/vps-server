@@ -205,8 +205,8 @@ def forwarding_lines(proc=PROC_SYS):
     interface whose accept_ra is 1, so a host that gets its IPv6 default route
     by SLAAC would lose it. accept_ra 2 accepts them while forwarding; 0 (an
     interface configured statically, or by systemd-networkd in user space) is
-    left alone. An interface already at 2 (from an earlier run) stays in the
-    file, or it would fall back to 1 at the next boot. ``default`` covers
+    left alone. An interface already at 2 (the switch was turned off and on
+    again) stays in the file, or it would fall back to 1 at the next boot. ``default`` covers
     interfaces that appear later.
     """
     lines = []

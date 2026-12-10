@@ -61,7 +61,7 @@ class ForwardingTest(unittest.TestCase):
         self.assertTrue(control.forwarding_active(proc))
 
     def test_a_second_run_keeps_accept_ra_in_the_boot_file(self):
-        # The console writes the file again at every start; accept_ra is 2 by then.
+        # Off keeps accept_ra at 2, so turning the switch on again writes the file with it already 2.
         proc = fake_proc(self.tmp / "proc", interfaces={"eth0": "1", "eth1": "0"})
         control.set_forwarding(True, proc, self.conf)
         first = self.conf.read_text()
