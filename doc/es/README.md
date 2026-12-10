@@ -4,7 +4,7 @@
 
 Administre pruebas de velocidad, proxies, FRP y Tailscale desde una consola Web.
 
-[![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](../../LICENSE) [![Release](https://img.shields.io/badge/release-v7.5.0-blue)](https://github.com/CharlesGool/vps-server/releases/tag/v7.5.0)
+[![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](../../LICENSE) [![Release](https://img.shields.io/badge/release-v7.6.0-blue)](https://github.com/CharlesGool/vps-server/releases/tag/v7.6.0)
 
 ## Documentación
 
@@ -131,10 +131,10 @@ Ejecute como root.
 
 ### Instalación rápida
 
-Instale solo la consola Web con un comando. Añada otros módulos según necesite desde Configuración/Módulos. Este es el paquete sin conexión; para el paquete en línea use `vps-server-v7.5.0-linux-amd64-online.tar.gz` como nombre de archivo o ejecute este comando:
+Instale solo la consola Web con un comando. Añada otros módulos según necesite desde Configuración/Módulos. Este es el paquete sin conexión; para el paquete en línea use `vps-server-v7.6.0-linux-amd64-online.tar.gz` como nombre de archivo o ejecute este comando:
 
 ```bash
-python3 -c 'import sys, tarfile, urllib.request; t = tarfile.open(fileobj=urllib.request.urlopen(sys.argv[1]), mode="r|gz"); t.extraction_filter = getattr(tarfile, "tar_filter", None); t.extractall("/root")' https://github.com/CharlesGool/vps-server/releases/download/v7.5.0/vps-server-v7.5.0-linux-amd64.tar.gz && VPSSRV_MODULES=web bash /root/vps-server/deploy/install.sh
+python3 -c 'import sys, tarfile, urllib.request; t = tarfile.open(fileobj=urllib.request.urlopen(sys.argv[1]), mode="r|gz"); t.extraction_filter = getattr(tarfile, "tar_filter", None); t.extractall("/root")' https://github.com/CharlesGool/vps-server/releases/download/v7.6.0/vps-server-v7.6.0-linux-amd64.tar.gz && VPSSRV_MODULES=web bash /root/vps-server/deploy/install.sh
 ```
 
 ### Instalación normal
@@ -142,7 +142,7 @@ python3 -c 'import sys, tarfile, urllib.request; t = tarfile.open(fileobj=urllib
 La instalación desde código requiere compilar antes el frontend en `web/` (Node.js 24). El repositorio no contiene programas de terceros como sing-box, frp, Caddy y Tailscale; como en el paquete en línea, el instalador los descarga y verifica su SHA-256. El entorno privado nftables solo se incluye en el paquete completo. Copiar `.env` es opcional; edítelo antes de instalar si necesita personalización.
 
 ```bash
-git clone --depth 1 --branch v7.5.0 https://github.com/CharlesGool/vps-server.git /root/vps-server-source
+git clone --depth 1 --branch v7.6.0 https://github.com/CharlesGool/vps-server.git /root/vps-server-source
 cd /root/vps-server-source
 (cd web && npm ci && npm run check)
 cp .env.example .env
@@ -154,17 +154,17 @@ bash deploy/install.sh
 El destino solo necesita acceso a la red. El paquete pesa unos 4 MB; los demás programas se descargan durante la instalación según los módulos elegidos. Si una descarga de GitHub sigue por debajo de 200 KB/s tras 15 segundos, la instalación pasa a los espejos gh-proxy.com y ghfast.top (para servidores en China continental), y la descarga se verifica igualmente con SHA-256; defina `VPSSRV_GITHUB_MIRROR=https://su.espejo/` para probar antes su propio espejo, o `none` para no usar espejos. El comando de instalación de arriba también descarga de GitHub; en China continental puede sustituir su `https://github.com/` por `https://gh-proxy.com/https://github.com/`.
 
 ```bash
-python3 -c 'import sys, tarfile, urllib.request; t = tarfile.open(fileobj=urllib.request.urlopen(sys.argv[1]), mode="r|gz"); t.extraction_filter = getattr(tarfile, "tar_filter", None); t.extractall("/root")' https://github.com/CharlesGool/vps-server/releases/download/v7.5.0/vps-server-v7.5.0-linux-amd64-online.tar.gz && VPSSRV_MODULES=web bash /root/vps-server/deploy/install.sh
+python3 -c 'import sys, tarfile, urllib.request; t = tarfile.open(fileobj=urllib.request.urlopen(sys.argv[1]), mode="r|gz"); t.extraction_filter = getattr(tarfile, "tar_filter", None); t.extractall("/root")' https://github.com/CharlesGool/vps-server/releases/download/v7.6.0/vps-server-v7.6.0-linux-amd64-online.tar.gz && VPSSRV_MODULES=web bash /root/vps-server/deploy/install.sh
 ```
 
 #### Instalación sin conexión
 
-Descargue el [paquete completo](https://github.com/CharlesGool/vps-server/releases/download/v7.5.0/vps-server-v7.5.0-linux-amd64.tar.gz) y [SHA256SUMS](https://github.com/CharlesGool/vps-server/releases/download/v7.5.0/SHA256SUMS) en una máquina con red y transfiéralos a `/root/vps-server-download/` del destino. Ejecute lo siguiente; el destino solo necesita Python 3.9+; sin red, curl, Git, tar ni gzip.
+Descargue el [paquete completo](https://github.com/CharlesGool/vps-server/releases/download/v7.6.0/vps-server-v7.6.0-linux-amd64.tar.gz) y [SHA256SUMS](https://github.com/CharlesGool/vps-server/releases/download/v7.6.0/SHA256SUMS) en una máquina con red y transfiéralos a `/root/vps-server-download/` del destino. Ejecute lo siguiente; el destino solo necesita Python 3.9+; sin red, curl, Git, tar ni gzip.
 
 ```bash
 cd /root/vps-server-download
 sha256sum -c --ignore-missing SHA256SUMS
-python3 -c 'import sys, tarfile; t = tarfile.open(sys.argv[1]); t.extraction_filter = getattr(tarfile, "tar_filter", None); t.extractall("/root")' vps-server-v7.5.0-linux-amd64.tar.gz
+python3 -c 'import sys, tarfile; t = tarfile.open(sys.argv[1]); t.extraction_filter = getattr(tarfile, "tar_filter", None); t.extractall("/root")' vps-server-v7.6.0-linux-amd64.tar.gz
 VPSSRV_MODULES=web bash /root/vps-server/deploy/install.sh
 ```
 
@@ -215,7 +215,7 @@ Los tokens de API también se pueden usar directamente desde scripts; la interfa
 
 La página **Calidad de enlace** (con su propio interruptor en el inicio) abre 10 conexiones TCP por minuto a cada destino y registra latencia del saludo, variación y pérdida (sin saludo en 1 segundo es una pérdida; una conexión rechazada a un puerto cerrado cuenta como respuesta), las guarda 7 días y las muestra para la última hora, 24 horas, 7 días o la hora punta (de 20:00 a medianoche en cada uno de los últimos 7 días, en la zona horaria del navegador). Un destino es una IP o un dominio con puerto, añadido a mano o importado de la gestión central; sus detalles muestran 24 horas de latencia y pérdida y la media por hora de 7 días. La pestaña "Todos los servidores" pide la contraseña de administrador como la gestión central: lee los resultados de cada servidor con los tokens de la gestión central, los presenta como una matriz origen × destino (cada celda es la latencia media, con color según pérdida y variación) y estima rutas de un servidor a un destino a través de otro (sumando los dos tramos, ordenadas por latencia efectiva = latencia media + 2 × variación + 20 ms por cada 1 % de pérdida). "Enviar destinos" hace que cada servidor de la gestión central mida los servidores marcados (requiere tokens de escritura; los destinos que cada servidor añadió se mantienen); los servidores con versiones antiguas aparecen como "Versión demasiado antigua".
 
-La pestaña "Nodos Clash" importa un archivo de configuración de Clash (elegir un archivo o pegarlo; se leen sus `proxies`, como máximo 100) y mide dos cosas de cada nodo: la entrada (como arriba, 10 conexiones por minuto al servidor del nodo) y la ruta completa (una petición por minuto a través del nodo a una dirección de prueba, como la prueba de latencia de Clash; `https://cp.cloudflare.com/generate_204` por defecto, se puede cambiar). La ruta completa se prueba con el sing-box incluido en la consola y admite nodos AnyTLS, Shadowsocks, Trojan, VLESS (con Reality), VMess, Hysteria2, TUIC, SOCKS5 y HTTP; los nodos con plugins, cadenas de proxies u opciones que sing-box no admite solo miden la entrada. Importar de nuevo sustituye los nodos por los de la nueva configuración, y los nodos con el mismo nombre conservan su historial. Las contraseñas de los nodos se guardan en el archivo de estado de este servidor y solo se usan para las pruebas.
+La pestaña "Nodos Clash" importa un archivo de configuración de Clash (elegir un archivo o pegarlo; se leen sus `proxies`, como máximo 100) y mide dos cosas de cada nodo: la entrada (como arriba, 10 conexiones por minuto al servidor del nodo) y la ruta completa (una petición por minuto a través del nodo a una dirección de prueba, como la prueba de latencia de Clash; `https://cp.cloudflare.com/generate_204` por defecto, se puede cambiar). La ruta completa se prueba con el sing-box incluido en la consola y admite nodos AnyTLS, Shadowsocks, Trojan, VLESS (con Reality), VMess, Hysteria2, TUIC, SOCKS5 y HTTP; los nodos con plugins, cadenas de proxies u opciones que sing-box no admite solo miden la entrada. Importar de nuevo sustituye los nodos por los de la nueva configuración, y los nodos con el mismo nombre, servidor y puerto conservan su historial. Las contraseñas de los nodos se guardan en el archivo de estado de este servidor y solo se usan para las pruebas.
 
 ### Seguridad del inicio de sesión
 
@@ -321,11 +321,11 @@ v5.1.0 y anteriores usan el esquema antiguo, sin migración automática. **DEBE*
 Desde v7.0.0:
 
 - **Cifrado de datos.** El instalador crea una clave de datos en `/etc/vps-server/data.key` (modo 0600, fuera del directorio de estado) y la consola guarda después sus archivos de estado cifrados (ChaCha20-Poly1305): la contraseña de administrador, el secreto y las sesiones, la clave de alertas (Bark), los registros de auditoría, las direcciones que han iniciado sesión, la lista de acceso a la consola, las IP permitidas, el índice de Mini Drive, las tareas programadas y los ajustes de copias, y la clave privada TLS y la clave privada de la CA de clientes de la consola. Los archivos en claro de una versión anterior se leen tal cual y se convierten en cifrados al arrancar. Esto protege frente a una copia del directorio de estado, una imagen de disco o una copia sin la clave; **no protege frente a quien ya es root en el equipo**, porque el servicio necesita la clave. La configuración de nodos, FRP, reenvío de dominios y Tailscale la leen directamente sing-box, frps, Caddy y tailscaled, así que no entra aquí sino en las copias cifradas. Tampoco se cifran el contenido de Mini Drive ni la base de datos de visitantes. La tarjeta "Cifrado de datos" de la página de copias muestra el estado.
-- **Cifrado de copias.** Genere un par de claves en la página de copias: el servidor solo guarda la clave pública y cifra con ella las copias nuevas (`.sealed`), por lo que no puede abrirlas; al restaurar se pide la clave privada que guardó (se muestra una vez y no se almacena). Las copias cifradas llevan la clave de datos y se restauran en cualquier equipo; sin clave pública, las copias van en claro y **no incluyen** la clave de datos (solo se restauran en este equipo). Las copias hechas antes de fijar una clave pública (incluida la automática previa a la actualización a v7.5.0) siguen en claro: elimínelas cuando la actualización parezca correcta.
+- **Cifrado de copias.** Genere un par de claves en la página de copias: el servidor solo guarda la clave pública y cifra con ella las copias nuevas (`.sealed`), por lo que no puede abrirlas; al restaurar se pide la clave privada que guardó (se muestra una vez y no se almacena). Las copias cifradas llevan la clave de datos y se restauran en cualquier equipo; sin clave pública, las copias van en claro y **no incluyen** la clave de datos (solo se restauran en este equipo). Las copias hechas antes de fijar una clave pública (incluida la automática previa a la actualización a v7.6.0) siguen en claro: elimínelas cuando la actualización parezca correcta.
 - **Método de acceso.** Se elige en Ajustes > Acceso > Certificados de cliente: solo contraseña, solo certificado, contraseña o certificado, o contraseña + certificado. El ajuste anterior "exigir certificados de cliente" pasa a "solo certificado" y, si estaba desactivado, a "contraseña o certificado". Antes de cambiar a un método que exige certificado debe haber abierto los ajustes con un certificado activo; si no, se rechaza el cambio para que no se quede fuera. Si pierde el certificado, ejecute `python3 /root/apps/vps-server/src/web/client_cert.py disable` en el servidor para volver a solo contraseña.
 - **Volver atrás.** Las versiones anteriores a v7.0.0 no leen archivos cifrados. Antes de volver, ejecute `python3 /root/apps/vps-server/src/web/secure_store.py decrypt-all` para dejarlos en claro; `upgrade.py` rechaza una versión anterior mientras existan archivos cifrados. `secure_store.py status` muestra el estado de cada archivo, `secure_store.py show-password` muestra la contraseña de administración y `secure_store.py export-key` imprime la clave de datos (guárdela bien: sin ella no se pueden recuperar los archivos de estado cifrados).
 
-Compruebe el código de salida `0`, que `systemctl is-active vps-server-web` indique `active`, la versión v7.5.0, la contraseña original, las configuraciones de nodos/FRPC y los módulos y puertos. Ajuste el nombre del servicio si lo personalizó. Conserve registros y copias ante un fallo; una ejecución parcial no es éxito.
+Compruebe el código de salida `0`, que `systemctl is-active vps-server-web` indique `active`, la versión v7.6.0, la contraseña original, las configuraciones de nodos/FRPC y los módulos y puertos. Ajuste el nombre del servicio si lo personalizó. Conserve registros y copias ante un fallo; una ejecución parcial no es éxito.
 
 ## Desinstalación
 

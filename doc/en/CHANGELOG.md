@@ -26,6 +26,24 @@ metadata:
 
 ## Changelog
 
+### v7.6.0 — 2026-12-10
+
+Adds a Link quality page for comparing the routes to each server and each Clash node when choosing a relay server, and fixes advertising a Tailscale exit node without turning on IP forwarding. Upgrade from the System page or with `upgrade.py`; configuration and data are kept.
+
+#### Added
+
+- **Link quality.** Every minute the console makes 10 TCP connections to each target and records handshake latency, jitter and loss, kept for 7 days and shown for the last hour, 24 hours, 7 days or the evening peak (20:00 to 24:00 each day). Targets can be added by hand or imported from central management. The "All hosts" tab puts the measurements of the hosts in central management into a matrix and estimates which host is the best relay (ranked by effective latency = average latency + 2 × jitter + 20 ms per 1% loss); "Push targets" makes every host measure the selected hosts. The home page has a switch for it.
+- **Clash nodes.** Import a Clash config (choose a file or paste, up to 100 nodes); each node gets an entry test (connecting to the node server) and a full-route test (once a minute through the node to a test URL, like Clash's delay test, using the bundled sing-box). AnyTLS, Shadowsocks, Trojan, VLESS (including Reality), VMess, Hysteria2, TUIC, SOCKS5 and HTTP are supported; nodes with plugins, proxy chains or settings sing-box does not support get the entry test only. Importing again replaces the list, and nodes with the same name, server and port keep their history. Node passwords are stored encrypted on this host and used only for testing.
+- The token API adds `GET /api/v1/latency` and `POST /api/v1/latency/targets` (see [API](API.md)).
+
+#### Fixed
+
+- **A Tailscale exit node did not forward.** Turning on "Advertise exit node" or setting subnet routes now turns IPv4 and IPv6 forwarding on and writes `/etc/sysctl.d/90-vps-server-tailscale.conf` so it stays on after a reboot; accept_ra of physical interfaces becomes 2 so hosts that get IPv6 by SLAAC keep it. Hosts that already advertised an exit node get forwarding when the console starts after the upgrade. Turning the switch off only deletes this file and leaves forwarding on (other software may use it). Uninstalling Tailscale deletes the file.
+
+#### Verification
+
+All automated tests pass (design, types, browser tests including screenshots, layout and accessibility checks, Python unit tests, with the Clash full-route test against a real sing-box). Test build `v7.6.0-test.2` upgraded in place on the home test host, and the Link quality and Clash node pages were checked in a browser; 34 real nodes imported and all of them got full-route results; the forwarding file was created by the console at startup, and turning it off and on worked. Test build `v7.6.0-test.1` showed that after turning the exit node off and on again the rewritten file left out accept_ra; fixed in test.2. Not verified on a host: clients actually going out through an exit node turned on on a host that did not forward before, and routing on a SLAAC IPv6 host after a reboot.
+
 ### v7.5.0 — 2026-11-20
 
 Fixes the problems found in a full review and adds upgrading this host from the System page and error messages that point to the specific field. The upgrade command is unchanged and configuration and data are kept; from this version on you can upgrade from the System page, while the upgrade to this version itself still uses the command line.

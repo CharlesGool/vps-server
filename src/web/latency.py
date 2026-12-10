@@ -352,7 +352,8 @@ class Latency:
         return address_text(*entry) if entry else f'{node.get("server")}:{node.get("port")}'
 
     def clash_import(self, text):
-        """Replace the nodes with those of a Clash config; a node with a known name keeps its id and history."""
+        """Replace the nodes with those of a Clash config; a node with a known name keeps its id,
+        and its history too unless its server or port changed."""
         try:
             nodes = clash_nodes.read_nodes(text)
         except clash_nodes.ClashError as error:

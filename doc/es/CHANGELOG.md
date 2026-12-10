@@ -26,6 +26,24 @@ metadata:
 
 ## Historial de cambios
 
+### v7.6.0 — 2026-12-10
+
+Añade la página Calidad de enlace para comparar las rutas a cada servidor y a cada nodo Clash al elegir un servidor de relé, y corrige que anunciar un nodo de salida de Tailscale no activara el reenvío IP. Actualice desde la página Sistema o con `upgrade.py`; la configuración y los datos se conservan.
+
+#### Añadido
+
+- **Calidad de enlace.** Cada minuto la consola abre 10 conexiones TCP a cada destino y registra la latencia del handshake, la variación y la pérdida; se guardan 7 días y se muestran para la última hora, 24 horas, 7 días o la hora punta de la noche (de 20:00 a 24:00 cada día). Los destinos se añaden a mano o se importan de la gestión central. La pestaña "Todos los servidores" reúne las mediciones de los servidores de la gestión central en una matriz y estima qué servidor es el mejor relé (ordenado por latencia efectiva = latencia media + 2 × variación + 20 ms por cada 1 % de pérdida); "Enviar destinos" hace que cada servidor mida los servidores marcados. La página de inicio tiene un interruptor.
+- **Nodos Clash.** Importe una configuración de Clash (elija un archivo o péguela, hasta 100 nodos); cada nodo tiene una prueba de entrada (conexión al servidor del nodo) y una de ruta completa (una vez por minuto a través del nodo hacia una URL de prueba, como la prueba de retardo de Clash, con el sing-box incluido). Se admiten AnyTLS, Shadowsocks, Trojan, VLESS (con Reality), VMess, Hysteria2, TUIC, SOCKS5 y HTTP; los nodos con plugins, cadenas de proxies o ajustes que sing-box no admite solo tienen la prueba de entrada. Importar de nuevo reemplaza la lista, y los nodos con el mismo nombre, servidor y puerto conservan su historial. Las contraseñas de los nodos se guardan cifradas en este servidor y solo se usan para las pruebas.
+- La API de tokens añade `GET /api/v1/latency` y `POST /api/v1/latency/targets` (véase [API](API.md)).
+
+#### Corregido
+
+- **Un nodo de salida de Tailscale no reenviaba.** Al activar "Anunciar nodo de salida" o fijar rutas de subred, la consola activa el reenvío IPv4 e IPv6 y escribe `/etc/sysctl.d/90-vps-server-tailscale.conf` para que siga activo tras reiniciar; el accept_ra de las interfaces físicas pasa a 2 para que los servidores que obtienen IPv6 por SLAAC no lo pierdan. Los servidores que ya anunciaban un nodo de salida obtienen el reenvío cuando la consola arranca tras la actualización. Desactivar el interruptor solo borra este archivo y deja el reenvío activo (otro software puede usarlo). Desinstalar Tailscale borra el archivo.
+
+#### Verificación
+
+Todas las pruebas automáticas pasan (diseño, tipos, pruebas de navegador con capturas, comprobaciones de diseño y accesibilidad, pruebas unitarias de Python, con la prueba de ruta completa de Clash contra un sing-box real). La compilación de prueba `v7.6.0-test.2` se actualizó en el servidor de pruebas de casa y las páginas Calidad de enlace y Nodos Clash se comprobaron en el navegador; se importaron 34 nodos reales y todos dieron resultados de ruta completa; la consola creó el archivo de reenvío al arrancar, y desactivarlo y activarlo funcionó. La compilación de prueba `v7.6.0-test.1` mostró que, tras desactivar y volver a activar el nodo de salida, el archivo reescrito omitía accept_ra; corregido en test.2. No verificado en un servidor: que los clientes salgan realmente por un nodo de salida activado en un servidor que antes no reenviaba, ni el enrutamiento de un servidor con IPv6 por SLAAC tras reiniciar.
+
 ### v7.5.0 — 2026-11-20
 
 Corrige los problemas hallados en una revisión completa y añade la actualización del propio equipo desde la página Sistema y mensajes de error que indican qué campo falla. El comando de actualización no cambia y la configuración y los datos se conservan; desde esta versión se puede actualizar desde la página Sistema, pero la actualización a esta versión sigue haciéndose por línea de comandos.
